@@ -4,58 +4,68 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>X Banner Maker</title>
-<meta name="claude:search" content="X Banner Maker is a header-image editor for an X profile. You lay photos into a 1500 by 500 grid, change the number of squares, shift rows into a brick pattern or mix tile sizes in a mosaic, and color the lines and add a gradient wash. A preview shows the banner on a mock profile page with the avatar overlap, and the result saves as PNG or JPEG. It resembles a photo collage or grid layout maker.">
+<meta name="claude:search" content="X Banner Maker is a header-image editor for an X profile. You lay images into a 1500 by 500 grid, change the number of tiles, shift rows or mix tile sizes, then drag and zoom each image inside its tile. You can color the lines, add a soft color fade from the edges and put a text title on top in script, bold or pixel fonts. A preview shows the banner on a mock profile page, and the result saves as PNG or JPEG. It resembles a photo collage or grid layout maker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Pacifico&family=Dancing+Script:wght@700&family=Great+Vibes&family=Lobster&family=Satisfy&family=Permanent+Marker&family=Caveat:wght@700&family=Bebas+Neue&family=Anton&family=Bangers&family=Righteous&family=Playfair+Display:wght@800&family=Press+Start+2P&family=Monoton&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07090c);--ink:light-dark(#0b0b10,#eef1f4);--soft:light-dark(#5b6470,#98a2ae);--line:light-dark(#e3e7ec,#1f252d);--panel:light-dark(#f5f7f9,#0f1318);--acc:#1d9bf0;--acc-ink:#fff;--stage:light-dark(#0b0b10,#000)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07090c);--ink:light-dark(#0b0b10,#eef1f4);--soft:light-dark(#5b6470,#98a2ae);--line:light-dark(#e3e7ec,#1f252d);--panel:light-dark(#f5f7f9,#0f1318);--acc:#1d9bf0;--stage:light-dark(#0b0b10,#000)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
 h1{font-size:clamp(24px,3.4vw,34px)}
 h2{font-size:17px;margin-bottom:12px}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
-/* stage */
 .stage{background:var(--stage);color:#eef1f4;padding:18px 16px 22px}
 .wrap{max-width:1240px;margin:0 auto}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-bottom:14px}
 .top h1{margin-right:auto}
 .top .meta{color:#98a2ae;font-size:14px}
 .canvasbox{position:relative;width:100%;aspect-ratio:var(--ar,3/1);border-radius:10px;overflow:hidden;background:#111;box-shadow:0 0 0 1px #222}
-.canvasbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+.canvasbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.canvasbox.editing canvas{touch-action:none}
 .zone{position:absolute;pointer-events:none;display:none}
 .showzones .zone{display:block}
 .zone.av{border:2px dashed rgba(255,255,255,.85);border-radius:50%;background:rgba(0,0,0,.25)}
-.zone.crop{left:0;right:0;border:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 8px,transparent 8px 16px)}
+.zone.crop{left:0;right:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 8px,transparent 8px 16px)}
 .zone span{position:absolute;font-size:12px;color:#fff;background:rgba(0,0,0,.6);padding:2px 6px;border-radius:4px;white-space:nowrap}
+.tbar{position:absolute;display:none;gap:4px;padding:4px;border-radius:999px;background:rgba(11,11,16,.9);box-shadow:0 4px 18px rgba(0,0,0,.4);transform:translate(-50%,-100%);z-index:2;white-space:nowrap}
+.editing .tbar{display:flex}
+.tbar button{min-width:40px;height:40px;border:0;border-radius:999px;background:transparent;color:#fff;font-size:14px;font-weight:600;padding:0 12px}
+.tbar button:hover{background:#262d36}
+.tbar .done{background:var(--acc)}
+.tbar .done:hover{background:var(--acc);filter:brightness(1.1)}
 .hint{color:#98a2ae;font-size:13px;margin-top:10px}
+.hint b{color:#cbd2d9;font-weight:600}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
 .btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #39414b;background:transparent;font-weight:600;color:#eef1f4}
 .btn:hover{background:#151a20}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn.pri:hover{filter:brightness(1.08)}
 .btn.lite{color:var(--ink);border-color:var(--line);background:var(--bg)}
 .btn.lite:hover{background:var(--panel)}
-.status{font-size:14px;color:#98a2ae}
+.btn.sm{min-height:40px;padding:0 14px;font-size:14px}
 
-/* controls */
 .controls{padding:22px 16px 40px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
 .card.wide{grid-column:1/-1}
+.card h2{display:flex;align-items:center;gap:10px}
+.card h2 .chk{margin:0 0 0 auto;font:500 14px Inter,sans-serif}
 .row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.4em;align-items:center;gap:10px;margin:8px 0;font-size:14px}
 .row.two{grid-template-columns:7.5em minmax(0,1fr)}
 .row.stack{grid-template-columns:minmax(0,1fr);gap:6px}
 .row output{text-align:right;color:var(--soft);font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+input[type=range]:disabled{opacity:.45}
 input[type=color]{width:44px;height:36px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--bg)}
-input[type=text],input[type=url],input[type=number],select{min-height:40px;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);width:100%}
-input[type=number]{width:6em}
+input[type=text],input[type=url],input[type=number],textarea{min-height:40px;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);width:100%}
+textarea{resize:vertical;min-height:52px;line-height:1.3}
+.sizes input[type=number]{width:5.5em}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:14px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -65,8 +75,12 @@ input[type=number]{width:6em}
 .swatches button{width:30px;height:30px;border-radius:50%;border:2px solid var(--line)}
 .sizes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
 .muted{color:var(--soft);font-size:13px}
+.fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px}
+.fonts button{min-height:52px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:20px;line-height:1.1;padding:6px 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fonts button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.textcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 24px}
+.off{opacity:.5}
 
-/* images */
 .drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--soft);font-size:14px;transition:background .15s}
 .drop.over{background:color-mix(in srgb,var(--acc) 12%,transparent);border-color:var(--acc)}
 .drop label{color:var(--acc);font-weight:600;cursor:pointer;text-decoration:underline}
@@ -74,7 +88,7 @@ input[type=number]{width:6em}
 .urlrow input{flex:1}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:14px}
 .thumb{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--bg);aspect-ratio:1}
-.thumb img,.thumb canvas{width:100%;height:100%;object-fit:cover;display:block}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .thumb .n{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;padding:1px 7px;border-radius:999px}
 .thumb .tb{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;background:linear-gradient(transparent,rgba(0,0,0,.7));padding:16px 4px 4px}
 .thumb .tb button{width:32px;height:32px;border:0;border-radius:8px;background:rgba(0,0,0,.55);color:#fff;font-size:15px;line-height:1}
@@ -83,7 +97,16 @@ input[type=number]{width:6em}
 .listbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .listbar .muted{margin-right:auto}
 
-/* preview modal */
+.menu{position:fixed;z-index:20;min-width:220px;max-width:min(300px,92vw);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:6px}
+.menu[hidden]{display:none}
+.menu button.it{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:40px;padding:0 12px;border:0;border-radius:8px;background:transparent;font-size:14px;text-align:left}
+.menu button.it:hover,.menu button.it:focus-visible{background:var(--panel)}
+.menu button.danger{color:#e0245e}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+.menu .pick{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px}
+.menu .pick button{aspect-ratio:1;border:2px solid transparent;border-radius:6px;padding:0;background:#222 center/cover}
+.menu .pick button[aria-current=true]{border-color:var(--acc)}
+
 dialog{border:0;padding:0;border-radius:16px;max-width:min(680px,96vw);width:100%;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.5)}
 dialog::backdrop{background:rgba(10,14,18,.7)}
 .mhead{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
@@ -108,7 +131,7 @@ dialog::backdrop{background:rgba(10,14,18,.7)}
 .prof .tabs span:first-child{color:var(--ink);box-shadow:inset 0 -4px 0 var(--acc)}
 .mfoot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px 12px;padding:12px 16px 16px;border-top:1px solid var(--line);font-size:14px}
 .mfoot label{display:grid;gap:4px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0b0b10;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0b0b10;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -122,19 +145,25 @@ dialog::backdrop{background:rgba(10,14,18,.7)}
       <span class="meta" id="dims">1500 × 500 px</span>
     </div>
     <div class="canvasbox" id="box">
-      <canvas id="cv" width="1500" height="500" aria-label="Banner preview. Click a tile to change its image."></canvas>
+      <canvas id="cv" width="1500" height="500" aria-label="Banner preview. Double-click a tile to move its image, right-click for options."></canvas>
       <div class="zone crop" id="zTop"><span style="left:8px;top:4px">May crop on some screens</span></div>
       <div class="zone crop" id="zBot"></div>
       <div class="zone av" id="zAv"><span style="left:50%;top:50%;transform:translate(-50%,-50%)">Profile photo</span></div>
+      <div class="tbar" id="tbar">
+        <button data-t="out" aria-label="Zoom out">−</button>
+        <button data-t="in" aria-label="Zoom in">+</button>
+        <button data-t="next">Swap</button>
+        <button data-t="reset">Reset</button>
+        <button data-t="done" class="done">Done</button>
+      </div>
     </div>
-    <p class="hint">Click a tile to swap in the next image. Shift-click to go back.</p>
+    <p class="hint"><b>Double-click</b> a tile, then drag to move the image inside it (scroll or use + to zoom). <b>Right-click</b> a tile to swap, pick or remove its image. <b>Drag the text</b> to place it.</p>
     <div class="actions">
       <button class="btn pri" id="previewBtn">Preview on profile</button>
       <button class="btn" id="pngBtn">Save PNG</button>
       <button class="btn" id="jpgBtn">Save JPEG</button>
       <label class="chk" style="color:#cbd2d9"><input type="checkbox" id="hi"> Export at 2× (3000 × 1000)</label>
       <label class="chk" style="color:#cbd2d9"><input type="checkbox" id="zones"> Show photo and crop zones</label>
-      <span class="status" id="status"></span>
     </div>
   </div>
 </section>
@@ -146,9 +175,8 @@ dialog::backdrop{background:rgba(10,14,18,.7)}
       <h2>Grid</h2>
       <div class="row"><span>Columns</span><input type="range" id="cols" min="1" max="16" value="5"><output id="colsO"></output></div>
       <div class="row"><span>Rows</span><input type="range" id="rows" min="1" max="8" value="2"><output id="rowsO"></output></div>
-      <label class="chk"><input type="checkbox" id="square" checked> Square tiles</label>
-      <div class="row" id="posRow"><span>Position</span><input type="range" id="pos" min="0" max="100" value="50"><output id="posO"></output></div>
-      <div class="row two stack"><span>Layout</span>
+      <label class="chk"><input type="checkbox" id="square"> Square tiles (columns set to fill the width)</label>
+      <div class="row stack"><span>Layout</span>
         <div class="seg" id="layout">
           <button data-v="grid">Even</button>
           <button data-v="brick">Offset rows</button>
@@ -158,7 +186,7 @@ dialog::backdrop{background:rgba(10,14,18,.7)}
       </div>
       <div class="row" id="offRow"><span>Offset</span><input type="range" id="offset" min="0" max="100" value="50"><output id="offsetO"></output></div>
       <div class="row" id="mixRow"><span>Big tiles</span><input type="range" id="mix" min="0" max="100" value="45"><output id="mixO"></output></div>
-      <div class="actions" style="margin-top:6px" id="reseedRow"><button class="btn lite" id="reseed">New mix</button></div>
+      <div class="actions" style="margin-top:6px" id="reseedRow"><button class="btn lite sm" id="reseed">New mix</button></div>
     </div>
 
     <div class="card">
@@ -166,8 +194,7 @@ dialog::backdrop{background:rgba(10,14,18,.7)}
       <div class="row"><span>Thickness</span><input type="range" id="gap" min="0" max="60" value="10"><output id="gapO"></output></div>
       <div class="row"><span>Corners</span><input type="range" id="radius" min="0" max="120" value="14"><output id="radiusO"></output></div>
       <div class="row two"><span>Line color</span>
-        <div><input type="color" id="lineColor" value="#0b0b10">
-          <div class="swatches" id="lineSw"></div></div>
+        <div><input type="color" id="lineColor" value="#0b0b10"><div class="swatches" id="lineSw"></div></div>
       </div>
       <label class="chk"><input type="checkbox" id="outer" checked> Lines around the outside edge</label>
       <div class="row two"><span>Line fade</span>
@@ -176,25 +203,55 @@ dialog::backdrop{background:rgba(10,14,18,.7)}
     </div>
 
     <div class="card">
-      <h2>Color wash</h2>
-      <div class="row two"><span>Color A</span><input type="color" id="washA" value="#1d9bf0"></div>
-      <div class="row"><span>A strength</span><input type="range" id="washAs" min="0" max="100" value="0"><output id="washAsO"></output></div>
-      <div class="row two"><span>Color B</span><input type="color" id="washB" value="#f91880"></div>
-      <div class="row"><span>B strength</span><input type="range" id="washBs" min="0" max="100" value="0"><output id="washBsO"></output></div>
-      <div class="row"><span>Direction</span><input type="range" id="angle" min="0" max="359" value="0"><output id="angleO"></output></div>
-      <div class="row"><span>Reach</span><input type="range" id="reach" min="5" max="100" value="55"><output id="reachO"></output></div>
-      <label class="chk"><input type="checkbox" id="washTop"> Wash over the lines too</label>
+      <h2>Edge glow</h2>
+      <div class="row two"><span>Color</span><input type="color" id="washC" value="#1d9bf0"></div>
+      <div class="row"><span>Strength</span><input type="range" id="washS" min="0" max="100" value="0"><output id="washSO"></output></div>
+      <div class="row"><span>Reach</span><input type="range" id="washR" min="5" max="100" value="35"><output id="washRO"></output></div>
+      <div class="row stack"><span>From</span>
+        <div class="seg" id="washE">
+          <button data-v="all">All edges</button>
+          <button data-v="lr">Sides</button>
+          <button data-v="tb">Top and bottom</button>
+          <button data-v="left">Left</button>
+          <button data-v="right">Right</button>
+          <button data-v="bottom">Bottom</button>
+        </div>
+      </div>
+      <label class="chk"><input type="checkbox" id="washTop" checked> Glow over the lines too</label>
     </div>
 
     <div class="card">
       <h2>Photos</h2>
       <div class="row two"><span>Tint</span><input type="color" id="tint" value="#1d9bf0"></div>
       <div class="row"><span>Tint amount</span><input type="range" id="tintA" min="0" max="100" value="0"><output id="tintAO"></output></div>
-      <div class="row"><span>Zoom</span><input type="range" id="zoom" min="100" max="250" value="100"><output id="zoomO"></output></div>
+      <div class="row"><span>Zoom all</span><input type="range" id="zoom" min="100" max="250" value="100"><output id="zoomO"></output></div>
       <label class="chk"><input type="checkbox" id="gray"> Black and white</label>
       <div class="row two"><span>Empty tiles</span><input type="color" id="empty" value="#1c2229"></div>
       <div class="row two"><span>Banner size</span>
-        <div class="sizes"><input type="number" id="bw" min="300" max="4000" value="1500" aria-label="Width"> × <input type="number" id="bh" min="100" max="4000" value="500" aria-label="Height"> <button class="btn lite" id="xsize" style="min-height:40px">1500 × 500</button></div>
+        <div class="sizes"><input type="number" id="bw" min="300" max="4000" value="1500" aria-label="Width"> × <input type="number" id="bh" min="100" max="4000" value="500" aria-label="Height"> <button class="btn lite sm" id="xsize">1500 × 500</button></div>
+      </div>
+    </div>
+
+    <div class="card wide" id="textCard">
+      <h2>Text <label class="chk"><input type="checkbox" id="textOn" checked> Show text</label></h2>
+      <div class="textcols" id="textBody">
+        <div>
+          <div class="row stack"><label for="text">Words (press Enter for a second line)</label><textarea id="text" rows="2">Teacher 96</textarea></div>
+          <div class="row stack"><span>Font</span><div class="fonts" id="fonts"></div></div>
+        </div>
+        <div>
+          <div class="row"><span>Size</span><input type="range" id="tsize" min="20" max="320" value="120"><output id="tsizeO"></output></div>
+          <div class="row"><span>Tilt</span><input type="range" id="trot" min="-20" max="20" value="-4"><output id="trotO"></output></div>
+          <div class="row two"><span>Color</span><div style="display:flex;gap:8px;align-items:center"><input type="color" id="tcolor" value="#ffffff"><div class="swatches" id="tSw" style="margin:0"></div></div></div>
+          <div class="row two"><span>Outline</span><input type="color" id="tstroke" value="#0b0b10"></div>
+          <div class="row"><span>Outline width</span><input type="range" id="tstrokeW" min="0" max="30" value="8"><output id="tstrokeWO"></output></div>
+          <label class="chk"><input type="checkbox" id="tshadow" checked> Soft shadow</label>
+          <label class="chk"><input type="checkbox" id="tbox"> Box behind text <input type="color" id="tboxC" value="#0b0b10" style="margin-left:8px"></label>
+          <div class="actions" style="margin-top:4px">
+            <button class="btn lite sm" id="tcenter">Center text</button>
+            <button class="btn lite sm" id="tremove">Remove text</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -210,9 +267,9 @@ dialog::backdrop{background:rgba(10,14,18,.7)}
       </form>
       <div class="listbar">
         <span class="muted" id="count"></span>
-        <button class="btn lite" id="shuffle">Shuffle order</button>
-        <button class="btn lite" id="resetTiles">Reset tile picks</button>
-        <button class="btn lite" id="clear">Remove all</button>
+        <button class="btn lite sm" id="shuffle">Shuffle order</button>
+        <button class="btn lite sm" id="resetTiles">Reset all tiles</button>
+        <button class="btn lite sm" id="clear">Remove all</button>
       </div>
       <div class="thumbs" id="thumbs"></div>
       <p class="muted" id="sampleNote">These are the starter images. Add your own and they replace the starters.</p>
@@ -221,6 +278,8 @@ dialog::backdrop{background:rgba(10,14,18,.7)}
 
   </div>
 </section>
+
+<div class="menu" id="menu" role="menu" hidden></div>
 
 <dialog id="dlg" aria-label="Profile preview">
   <div class="mhead">
@@ -255,90 +314,70 @@ dialog::backdrop{background:rgba(10,14,18,.7)}
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
 
+const FONTS = [
+  ['Pacifico', 400], ['Dancing Script', 700], ['Great Vibes', 400], ['Lobster', 400], ['Satisfy', 400],
+  ['Permanent Marker', 400], ['Caveat', 700], ['Bebas Neue', 400], ['Anton', 400], ['Bangers', 400],
+  ['Righteous', 400], ['Playfair Display', 800], ['Space Grotesk', 700], ['Press Start 2P', 400], ['Monoton', 400]
+];
+
 const S = {
-  cols: 5, rows: 2, layout: 'grid', square: true, pos: 50, offset: 50, mix: 45, seed: 7,
+  cols: 5, rows: 2, square: false, layout: 'grid', offset: 50, mix: 45, seed: 7,
   gap: 10, radius: 14, lineColor: '#0b0b10', lineColor2: '#1d9bf0', lineGrad: false, outer: true,
-  washA: '#1d9bf0', washAs: 0, washB: '#f91880', washBs: 0, angle: 0, reach: 55, washTop: false,
+  washC: '#1d9bf0', washS: 0, washR: 35, washE: 'all', washTop: true,
   tint: '#1d9bf0', tintA: 0, zoom: 100, gray: false, empty: '#1c2229',
   bw: 1500, bh: 500, zones: false, hi: false,
+  textOn: true, text: 'Teacher 96', font: 'Pacifico', tsize: 120, trot: -4, tcolor: '#ffffff', tstroke: '#0b0b10',
+  tstrokeW: 8, tshadow: true, tbox: false, tboxC: '#0b0b10', tx: 50, ty: 50,
   name: 'Your Name', handle: 'yourhandle'
 };
-let images = [];        // {id, src (Image|Canvas), label, sample, bad}
-let order = [];         // indices into images
-let picks = {};         // tile index -> image offset override
-let tiles = [];
+let images = [];   // {id, src: Image, url, label, sample, bad}
+let order = [];    // indices into images, in list order
+let T = {};        // per-tile: {pick, id, cx, cy, z, empty}
+let tiles = [], textBox = null, edit = -1;
 let nid = 1;
 
-/* ---------- sample tiles ---------- */
-function sample(c1, c2, shape) {
-  const c = document.createElement('canvas'); c.width = c.height = 400;
-  const g = c.getContext('2d');
-  const lg = g.createLinearGradient(0, 0, 400, 400); lg.addColorStop(0, c1); lg.addColorStop(1, c2);
-  g.fillStyle = lg; g.fillRect(0, 0, 400, 400);
-  g.fillStyle = 'rgba(255,255,255,.22)';
-  if (shape === 0) { g.beginPath(); g.arc(280, 140, 90, 0, 7); g.fill(); }
-  if (shape === 1) { for (let i = 0; i < 5; i++) g.fillRect(0, 60 + i * 70, 400, 22); }
-  if (shape === 2) { g.beginPath(); g.moveTo(0, 400); g.lineTo(200, 120); g.lineTo(400, 400); g.fill(); }
-  if (shape === 3) { g.beginPath(); g.arc(200, 200, 150, 0, 7); g.lineWidth = 34; g.strokeStyle = 'rgba(255,255,255,.25)'; g.stroke(); }
-  return c;
-}
-[['#ff7a59','#ffb86b',0],['#1d9bf0','#7856ff',1],['#00ba7c','#c2f970',2],['#f91880','#ffad1f',3],['#3a1c71','#d76d77',0],['#0f2027','#2c7a7b',2],['#ffd400','#ff6a00',1],['#5f72bd','#9b23ea',3]]
-  .forEach(([a, b, s], i) => images.push({ id: nid++, src: sample(a, b, s), label: 'Sample ' + (i + 1), sample: true }));
-if (window.DEFAULT_IMAGES?.length) {
-  images = window.DEFAULT_IMAGES.map((u, i) => {
-    const im = new Image(); im.onload = () => { draw(); renderThumbs(); }; im.src = u;
-    return { id: nid++, src: im, label: 'Starter ' + (i + 1), sample: true };
-  });
-}
+(window.DEFAULT_IMAGES || []).forEach((u, i) => {
+  const im = new Image(); im.onload = () => { draw(); }; im.src = u;
+  images.push({ id: nid++, src: im, url: u, label: 'Starter ' + (i + 1), sample: true });
+});
 order = images.map((_, i) => i);
 
-/* ---------- prng ---------- */
 function rng(seed) { let t = seed >>> 0; return () => { t += 0x6D2B79F5; let r = Math.imul(t ^ t >>> 15, 1 | t); r ^= r + Math.imul(r ^ r >>> 7, 61 | r); return ((r ^ r >>> 14) >>> 0) / 4294967296; }; }
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-/* ---------- layout ---------- */
+/* ---------- layout: always fills the whole banner ---------- */
+function cells(W, H) {
+  const g = S.gap, e = S.outer ? g : 0, R = S.rows, iw = W - 2 * e, ih = H - 2 * e;
+  const ch = (ih - g * (R - 1)) / R;
+  const C = S.square ? Math.max(1, Math.round((iw + g) / (ch + g))) : S.cols;
+  return { g, e, R, C, iw, ih, ch, cw: (iw - g * (C - 1)) / C };
+}
 function layoutTiles(W, H) {
-  const g = S.gap, edge = S.outer ? g : 0, C = S.cols, R = S.rows;
-  let cw = (W - 2 * edge - g * (C - 1)) / C, ch = (H - 2 * edge - g * (R - 1)) / R;
-  let ox = edge, oy = edge, bw = W - 2 * edge, bh = H - 2 * edge;
-  if (S.square) {
-    cw = ch = Math.min(cw, ch);
-    const uw = C * cw + (C - 1) * g, uh = R * ch + (R - 1) * g;
-    ox = edge + (bw - uw) * S.pos / 100; oy = edge + (bh - uh) / 2; bw = uw; bh = uh;
-  }
-  const out = []; out.bounds = [ox, oy, bw, bh];
-  W = ox + bw; H = oy + bh;
-  const X = v => v + ox, Y = v => v + oy;
+  const { g, e, R, C, iw, ih, ch, cw } = cells(W, H), out = [];
+  out.bounds = [e, e, iw, ih];
+  const X = v => e + v, Y = v => e + v;
   if (S.layout === 'grid') {
     for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) out.push([X(c * (cw + g)), Y(r * (ch + g)), cw, ch]);
   } else if (S.layout === 'brick') {
     const px = cw + g;
     for (let r = 0; r < R; r++) {
       const sh = (r % 2) * (S.offset / 100) * px;
-      for (let c = -1; c <= C; c++) {
-        const x = X(c * px + sh);
-        if (x + cw > ox + 0.5 && x < W - 0.5) out.push([x, Y(r * (ch + g)), cw, ch]);
-      }
+      for (let c = -1; c <= C; c++) { const x = X(c * px + sh); if (x + cw > e + .5 && x < e + iw - .5) out.push([x, Y(r * (ch + g)), cw, ch]); }
     }
   } else if (S.layout === 'stagger') {
     const py = ch + g;
     for (let c = 0; c < C; c++) {
       const sh = (c % 2) * (S.offset / 100) * py;
-      for (let r = -1; r <= R; r++) {
-        const y = Y(r * py + sh);
-        if (y + ch > oy + 0.5 && y < H - 0.5) out.push([X(c * (cw + g)), y, cw, ch]);
-      }
+      for (let r = -1; r <= R; r++) { const y = Y(r * py + sh); if (y + ch > e + .5 && y < e + ih - .5) out.push([X(c * (cw + g)), y, cw, ch]); }
     }
-  } else { // mosaic
-    const rand = rng(S.seed), used = Array.from({ length: R }, () => Array(C).fill(false));
-    const p = S.mix / 100;
+  } else {
+    const rand = rng(S.seed), used = Array.from({ length: R }, () => Array(C).fill(false)), p = S.mix / 100;
     for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
       if (used[r][c]) continue;
-      const opts = [[1, 1]];
       const free = (w, h) => { if (c + w > C || r + h > R) return false; for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) if (used[y][x]) return false; return true; };
-      if (rand() < p) {
-        for (const s of [[2, 2], [3, 3], [2, 1], [1, 2], [3, 2]]) if (free(...s)) opts.push(s);
-      }
-      const [w, h] = opts.length > 1 ? opts[1 + Math.floor(rand() * (opts.length - 1))] : opts[0];
+      const opts = [];
+      if (rand() < p) for (const s of [[2, 2], [3, 3], [2, 1], [1, 2], [3, 2]]) if (free(...s)) opts.push(s);
+      const [w, h] = opts.length ? opts[Math.floor(rand() * opts.length)] : [1, 1];
       for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) used[y][x] = true;
       out.push([X(c * (cw + g)), Y(r * (ch + g)), w * cw + (w - 1) * g, h * ch + (h - 1) * g]);
     }
@@ -346,69 +385,104 @@ function layoutTiles(W, H) {
   return out;
 }
 
-/* ---------- drawing ---------- */
-function rr(g, x, y, w, h, r) {
-  r = Math.max(0, Math.min(r, w / 2, h / 2));
-  g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h);
-}
+/* ---------- images per tile ---------- */
+const usable = () => order.filter(k => images[k] && !images[k].bad && (images[k].src.naturalWidth > 0));
 function imgFor(i) {
-  const usable = order.filter(k => images[k] && !images[k].bad);
-  if (!usable.length) return null;
-  const n = usable.length, off = picks[i] || 0;
-  return images[usable[((i + off) % n + n) % n]].src;
+  const t = T[i] || {};
+  if (t.empty) return null;
+  const u = usable();
+  if (t.id) { const k = u.find(k => images[k].id === t.id); if (k !== undefined) return images[k]; }
+  if (!u.length) return null;
+  const n = u.length, off = t.pick || 0;
+  return images[u[((i + off) % n + n) % n]];
 }
-function washGrad(g, W, H) {
-  const a = S.angle * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a);
-  const half = Math.abs(W / 2 * dx) + Math.abs(H / 2 * dy);
-  const x0 = W / 2 - dx * half, y0 = H / 2 - dy * half, x1 = W / 2 + dx * half, y1 = H / 2 + dy * half;
-  const lg = g.createLinearGradient(x0, y0, x1, y1), reach = S.reach / 100;
-  const col = (hex, al) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${al})`; };
-  lg.addColorStop(0, col(S.washA, S.washAs / 100));
-  lg.addColorStop(Math.min(reach, .999), col(S.washA, 0));
-  lg.addColorStop(Math.max(1 - reach, .001), col(S.washB, 0));
-  lg.addColorStop(1, col(S.washB, S.washBs / 100));
-  if (reach > .5) { // overlapping reaches: rebuild as simple blend
-    const lg2 = g.createLinearGradient(x0, y0, x1, y1);
-    lg2.addColorStop(0, col(S.washA, S.washAs / 100));
-    lg2.addColorStop(reach, col(S.washA, 0));
-    return [lg2, (() => { const l = g.createLinearGradient(x1, y1, x0, y0); l.addColorStop(0, col(S.washB, S.washBs / 100)); l.addColorStop(reach, col(S.washB, 0)); return l; })()];
+function geom(i, im) { // image placement inside tile i, in banner coordinates
+  const [x, y, w, h] = tiles[i], t = T[i] || {};
+  const iw = im.naturalWidth, ih = im.naturalHeight;
+  const s = Math.max(w / iw, h / ih) * S.zoom / 100 * (t.z || 1), dw = iw * s, dh = ih * s;
+  const cx = clamp(t.cx ?? .5, w / 2 / dw, 1 - w / 2 / dw), cy = clamp(t.cy ?? .5, h / 2 / dh, 1 - h / 2 / dh);
+  return { x: x + w / 2 - cx * dw, y: y + h / 2 - cy * dh, dw, dh, cx, cy };
+}
+
+/* ---------- drawing ---------- */
+function rr(g, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); }
+function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; }
+function glow(g, W, H) {
+  if (!S.washS) return;
+  const a = S.washS / 100 * .85, reach = S.washR / 100, c0 = hexA(S.washC, 0), c1 = hexA(S.washC, a);
+  const edge = (x0, y0, x1, y1) => { const l = g.createLinearGradient(x0, y0, x1, y1); l.addColorStop(0, c1); l.addColorStop(1, c0); g.fillStyle = l; g.fillRect(0, 0, W, H); };
+  const e = S.washE, rx = W / 2 * reach, ry = H / 2 * reach;
+  if (e === 'all') {
+    g.save(); g.translate(W / 2, H / 2); g.scale(W / 2, H / 2);
+    const R = Math.SQRT2, rg = g.createRadialGradient(0, 0, Math.max(0, R * (1 - reach * .9) - .2), 0, 0, R);
+    rg.addColorStop(0, c0); rg.addColorStop(.35, hexA(S.washC, a * .35)); rg.addColorStop(1, c1);
+    g.fillStyle = rg; g.fillRect(-1, -1, 2, 2); g.restore();
   }
-  return [lg];
+  if (e === 'lr' || e === 'left') edge(0, 0, rx, 0);
+  if (e === 'lr' || e === 'right') edge(W, 0, W - rx, 0);
+  if (e === 'tb') edge(0, 0, 0, ry);
+  if (e === 'tb' || e === 'bottom') edge(0, H, 0, H - ry);
+}
+function fontStr(size) { const f = FONTS.find(f => f[0] === S.font) || FONTS[0]; return `${f[1]} ${size}px "${f[0]}", cursive`; }
+function drawText(g, k) {
+  const lines = S.text.split('\n').filter((l, i, a) => l.trim() || a.length === 1);
+  if (!S.textOn || !S.text.trim()) { return null; }
+  const size = S.tsize * k, lh = size * 1.12;
+  g.save();
+  g.font = fontStr(size); g.textAlign = 'center'; g.textBaseline = 'middle';
+  const w = Math.max(...lines.map(l => g.measureText(l).width)), h = lh * lines.length;
+  const cx = S.tx / 100 * S.bw * k, cy = S.ty / 100 * S.bh * k;
+  g.translate(cx, cy); g.rotate(S.trot * Math.PI / 180);
+  if (S.tbox) { const px = size * .35, py = size * .18; g.fillStyle = hexA(S.tboxC, .78); rr(g, -w / 2 - px, -h / 2 - py, w + 2 * px, h + 2 * py, size * .25); g.fill(); }
+  lines.forEach((l, i) => {
+    const y = -h / 2 + lh * (i + .5);
+    if (S.tshadow) { g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = size * .18; g.shadowOffsetY = size * .05; }
+    if (S.tstrokeW) { g.lineJoin = 'round'; g.lineWidth = S.tstrokeW * 2 * k; g.strokeStyle = S.tstroke; g.strokeText(l, 0, y); g.shadowColor = 'transparent'; }
+    g.fillStyle = S.tcolor; g.fillText(l, 0, y);
+    g.shadowColor = 'transparent';
+  });
+  g.restore();
+  const pad = S.tstrokeW * k + size * .15;
+  return [(cx - w / 2 - pad) / k, (cy - h / 2 - pad) / k, (w + 2 * pad) / k, (h + 2 * pad) / k];
 }
 function render(g, W, H) {
   tiles = layoutTiles(S.bw, S.bh);
-  const k = W / S.bw; // 2 when exporting at 2x
-  // lines / background
-  if (S.lineGrad) {
-    const lg = g.createLinearGradient(0, 0, W, H); lg.addColorStop(0, S.lineColor); lg.addColorStop(1, S.lineColor2); g.fillStyle = lg;
-  } else g.fillStyle = S.lineColor;
+  const k = W / S.bw;
+  if (S.lineGrad) { const lg = g.createLinearGradient(0, 0, W, H); lg.addColorStop(0, S.lineColor); lg.addColorStop(1, S.lineColor2); g.fillStyle = lg; }
+  else g.fillStyle = S.lineColor;
   g.fillRect(0, 0, W, H);
   const [bx, by, bw, bh] = tiles.bounds;
-  const wash = () => { if (S.washAs || S.washBs) for (const gr of washGrad(g, W, H)) { g.fillStyle = gr; g.fillRect(0, 0, W, H); } };
-  // tiles
-  g.save();
-  g.beginPath(); g.rect(bx * k, by * k, bw * k, bh * k); g.clip();
+  g.save(); g.beginPath(); g.rect(bx * k, by * k, bw * k, bh * k); g.clip();
   tiles.forEach(([x, y, w, h], i) => {
-    x *= k; y *= k; w *= k; h *= k;
-    g.save(); rr(g, x, y, w, h, S.radius * k); g.clip();
-    const im = imgFor(i);
-    if (im) {
-      const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
-      const s = Math.max(w / iw, h / ih) * S.zoom / 100, dw = iw * s, dh = ih * s;
+    g.save(); rr(g, x * k, y * k, w * k, h * k, S.radius * k); g.clip();
+    const it = imgFor(i);
+    if (it) {
+      const p = geom(i, it.src);
       if (S.gray) g.filter = 'grayscale(1)';
-      g.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+      g.drawImage(it.src, p.x * k, p.y * k, p.dw * k, p.dh * k);
       g.filter = 'none';
-    } else { g.fillStyle = S.empty; g.fillRect(x, y, w, h); }
-    if (S.tintA) { g.globalAlpha = S.tintA / 100; g.fillStyle = S.tint; g.fillRect(x, y, w, h); g.globalAlpha = 1; }
-    if (!S.washTop) wash();
+    } else { g.fillStyle = S.empty; g.fillRect(x * k, y * k, w * k, h * k); }
+    if (S.tintA) { g.globalAlpha = S.tintA / 100; g.fillStyle = S.tint; g.fillRect(x * k, y * k, w * k, h * k); g.globalAlpha = 1; }
+    if (!S.washTop) glow(g, W, H);
     g.restore();
   });
   g.restore();
-  if (S.washTop) wash();
+  if (S.washTop) glow(g, W, H);
+  return drawText(g, k);
 }
 function draw() {
-  cv.width = S.bw; cv.height = S.bh;
-  render(ctx, S.bw, S.bh);
+  if (cv.width !== S.bw) cv.width = S.bw;
+  if (cv.height !== S.bh) cv.height = S.bh;
+  textBox = render(ctx, S.bw, S.bh);
+  if (edit >= 0 && tiles[edit]) {
+    const [x, y, w, h] = tiles[edit];
+    ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.rect(0, 0, S.bw, S.bh); ctx.rect(x + w, y, -w, h); ctx.fill('evenodd');
+    rr(ctx, x, y, w, h, S.radius); ctx.lineWidth = 4; ctx.strokeStyle = '#1d9bf0'; ctx.stroke(); ctx.restore();
+    const tb = $('tbar').style;
+    tb.left = clamp((x + w / 2) / S.bw * 100, 14, 86) + '%';
+    tb.top = clamp((y + h) / S.bh * 100, 20, 100) + '%';
+    tb.marginTop = '-8px';
+  } else if (edit >= 0) exitEdit();
   placeZones();
   save();
 }
@@ -417,7 +491,6 @@ function draw() {
 function placeZones() {
   $('box').style.setProperty('--ar', S.bw + '/' + S.bh);
   $('box').classList.toggle('showzones', S.zones);
-  // X desktop: 600px-wide column, 133px avatar, 16px from left, centered on bottom edge
   const H = S.bh, W = S.bw, d = W * 133 / 600;
   Object.assign($('zAv').style, { width: d / W * 100 + '%', height: d / H * 100 + '%', left: 16 / 600 * 100 + '%', top: (H - d / 2) / H * 100 + '%' });
   const crop = Math.max(0, (H - W / 3) / 2) / H * 100 + 7;
@@ -426,53 +499,185 @@ function placeZones() {
 }
 
 /* ---------- controls ---------- */
-const ranges = ['cols', 'rows', 'pos', 'offset', 'mix', 'gap', 'radius', 'washAs', 'washBs', 'angle', 'reach', 'tintA', 'zoom'];
-const units = { pos: '%', offset: '%', mix: '%', gap: 'px', radius: 'px', washAs: '%', washBs: '%', angle: '°', reach: '%', tintA: '%', zoom: '%' };
-const colors = ['lineColor', 'lineColor2', 'washA', 'washB', 'tint', 'empty'];
-const checks = ['square', 'outer', 'lineGrad', 'washTop', 'gray', 'zones', 'hi'];
+const ranges = ['cols', 'rows', 'offset', 'mix', 'gap', 'radius', 'washS', 'washR', 'tintA', 'zoom', 'tsize', 'trot', 'tstrokeW'];
+const units = { offset: '%', mix: '%', gap: 'px', radius: 'px', washS: '%', washR: '%', tintA: '%', zoom: '%', tsize: 'px', trot: '°', tstrokeW: 'px' };
+const colors = ['lineColor', 'lineColor2', 'washC', 'tint', 'empty', 'tcolor', 'tstroke', 'tboxC'];
+const checks = ['square', 'outer', 'lineGrad', 'washTop', 'gray', 'zones', 'hi', 'textOn', 'tshadow', 'tbox'];
 function syncUI() {
   ranges.forEach(k => { $(k).value = S[k]; $(k + 'O').textContent = S[k] + (units[k] || ''); });
+  const c = cells(S.bw, S.bh);
+  $('cols').disabled = S.square;
+  if (S.square) { $('cols').value = c.C; $('colsO').textContent = c.C; }
   colors.forEach(k => $(k).value = S[k]);
   checks.forEach(k => $(k).checked = S[k]);
+  if (document.activeElement !== $('text')) $('text').value = S.text;
   $('bw').value = S.bw; $('bh').value = S.bh;
-  $('dims').textContent = `${S.bw} × ${S.bh} px · ${tilesCount()} tiles`;
+  $('dims').textContent = `${S.bw} × ${S.bh} px · ${tiles.length} tiles`;
   document.querySelectorAll('#layout button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.layout));
+  document.querySelectorAll('#washE button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.washE));
+  document.querySelectorAll('#fonts button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === S.font));
   $('offRow').style.display = /brick|stagger/.test(S.layout) ? '' : 'none';
-  $('posRow').style.display = S.square ? '' : 'none';
   $('mixRow').style.display = $('reseedRow').style.display = S.layout === 'mosaic' ? '' : 'none';
+  $('textBody').classList.toggle('off', !S.textOn);
   $('nameIn').value = S.name; $('handleIn').value = S.handle;
+  const n = order.length;
+  $('count').textContent = n ? `${n} image${n > 1 ? 's' : ''} · ${tiles.length} tiles` : 'No images yet';
 }
-function tilesCount() { return layoutTiles(S.bw, S.bh).length; }
 function update() { draw(); syncUI(); }
 ranges.forEach(k => $(k).addEventListener('input', e => { S[k] = +e.target.value; update(); }));
 colors.forEach(k => $(k).addEventListener('input', e => { S[k] = e.target.value; update(); }));
 checks.forEach(k => $(k).addEventListener('change', e => { S[k] = e.target.checked; update(); }));
-$('layout').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.layout = b.dataset.v; update(); } });
+const seg = (id, key, after) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S[key] = b.dataset.v; after?.(); update(); } });
+seg('layout', 'layout'); seg('washE', 'washE', () => { if (!S.washS) S.washS = 35; });
 $('reseed').addEventListener('click', () => { S.seed = Math.floor(Math.random() * 1e9); update(); });
-const sizeIn = () => { const w = +$('bw').value, h = +$('bh').value; if (w >= 300 && w <= 4000 && h >= 100 && h <= 4000) { S.bw = w; S.bh = h; draw(); $('dims').textContent = `${S.bw} × ${S.bh} px · ${tilesCount()} tiles`; } };
+const sizeIn = () => { const w = +$('bw').value, h = +$('bh').value; if (w >= 300 && w <= 4000 && h >= 100 && h <= 4000) { S.bw = w; S.bh = h; update(); } };
 $('bw').addEventListener('change', sizeIn); $('bh').addEventListener('change', sizeIn);
 $('xsize').addEventListener('click', () => { S.bw = 1500; S.bh = 500; update(); });
-const sw = ['#0b0b10', '#ffffff', '#1d9bf0', '#f91880', '#00ba7c', '#ffd400', '#7856ff', '#ff7a00'];
-$('lineSw').innerHTML = sw.map(c => `<button style="background:${c}" data-c="${c}" aria-label="Line color ${c}"></button>`).join('');
-$('lineSw').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.lineColor = b.dataset.c; update(); } });
+const swatch = (id, key, list) => {
+  $(id).innerHTML = list.map(c => `<button style="background:${c}" data-c="${c}" aria-label="Color ${c}"></button>`).join('');
+  $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S[key] = b.dataset.c; update(); } });
+};
+swatch('lineSw', 'lineColor', ['#0b0b10', '#ffffff', '#1d9bf0', '#f91880', '#00ba7c', '#ffd400', '#7856ff', '#ff7a00']);
+swatch('tSw', 'tcolor', ['#ffffff', '#0b0b10', '#ffd400', '#f91880', '#1d9bf0']);
 
-/* tile click */
-cv.addEventListener('click', e => {
-  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * S.bw, y = (e.clientY - r.top) / r.height * S.bh;
-  const i = tiles.findIndex(([tx, ty, tw, th]) => x >= tx && x <= tx + tw && y >= ty && y <= ty + th);
-  if (i < 0) return;
-  picks[i] = (picks[i] || 0) + (e.shiftKey ? -1 : 1);
+/* text controls */
+$('fonts').innerHTML = FONTS.map(([f, w]) => `<button data-f="${f}" title="${f}" style="font-family:'${f}',cursive;font-weight:${w}">${f === 'Press Start 2P' ? 'Aa 96' : f === 'Monoton' ? 'Aa' : 'Teacher'}</button>`).join('');
+$('fonts').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.font = b.dataset.f; S.textOn = true; update();
+  document.fonts?.load(fontStr(40)).then(draw).catch(() => { });
+});
+$('text').addEventListener('input', e => { S.text = e.target.value; if (S.text.trim()) S.textOn = true; update(); });
+$('tcenter').addEventListener('click', () => { S.tx = 50; S.ty = 50; S.textOn = true; update(); });
+$('tremove').addEventListener('click', () => { S.textOn = false; update(); toast('Text hidden. Tick “Show text” to bring it back.'); });
+
+/* ---------- canvas interaction ---------- */
+function toBanner(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * S.bw, (e.clientY - r.top) / r.height * S.bh]; }
+const inRect = ([x, y], b) => b && x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3];
+const tileAt = p => { for (let i = tiles.length - 1; i >= 0; i--) if (inRect(p, tiles[i])) return i; return -1; };
+const tState = i => (T[i] ||= {});
+function enterEdit(i) {
+  edit = i; closeMenu(); $('box').classList.add('editing');
+  draw(); cv.style.cursor = 'grab';
+}
+function exitEdit() { edit = -1; $('box').classList.remove('editing'); cv.style.cursor = ''; draw(); }
+function zoomTile(i, f) { const t = tState(i); t.z = clamp((t.z || 1) * f, 1, 6); draw(); }
+function nextImg(i, d) { const t = tState(i); delete t.id; t.empty = false; t.pick = (t.pick || 0) + d; delete t.cx; delete t.cy; draw(); }
+
+let drag = null, press = null;
+cv.addEventListener('pointerdown', e => {
+  if (e.button === 2) return;
+  const p = toBanner(e);
+  if (e.pointerType === 'touch' && edit < 0) {
+    const i = tileAt(p), cx = e.clientX, cy = e.clientY;
+    press = { x: cx, y: cy, t: setTimeout(() => { if (i >= 0) openMenu(i, cx, cy); press = null; }, 550) };
+  }
+  if (edit >= 0 && inRect(p, tiles[edit])) {
+    const it = imgFor(edit); if (!it) return;
+    const g0 = geom(edit, it.src);
+    drag = { mode: 'pan', p, cx: g0.cx, cy: g0.cy, dw: g0.dw, dh: g0.dh };
+    cv.style.cursor = 'grabbing';
+  } else if (inRect(p, textBox)) {
+    drag = { mode: 'text', p, tx: S.tx, ty: S.ty };
+  } else if (edit >= 0) { exitEdit(); return; }
+  if (drag) { cv.setPointerCapture(e.pointerId); e.preventDefault(); }
+});
+cv.addEventListener('pointermove', e => {
+  const p = toBanner(e);
+  if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) { clearTimeout(press.t); press = null; }
+  if (!drag) {
+    cv.style.cursor = edit >= 0 ? (inRect(p, tiles[edit]) ? 'grab' : 'default') : inRect(p, textBox) ? 'move' : tileAt(p) >= 0 ? 'pointer' : '';
+    return;
+  }
+  const dx = p[0] - drag.p[0], dy = p[1] - drag.p[1];
+  if (drag.mode === 'pan') { const t = tState(edit); t.cx = drag.cx - dx / drag.dw; t.cy = drag.cy - dy / drag.dh; const g = geom(edit, imgFor(edit).src); t.cx = g.cx; t.cy = g.cy; }
+  else {
+    let tx = drag.tx + dx / S.bw * 100, ty = drag.ty + dy / S.bh * 100;
+    if (Math.abs(tx - 50) < 1.2) tx = 50; if (Math.abs(ty - 50) < 2.5) ty = 50;
+    S.tx = clamp(tx, 0, 100); S.ty = clamp(ty, 0, 100);
+  }
   draw();
 });
+const endDrag = () => { if (press) { clearTimeout(press.t); press = null; } if (drag) { drag = null; cv.style.cursor = edit >= 0 ? 'grab' : ''; save(); } };
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('dblclick', e => { const i = tileAt(toBanner(e)); if (i >= 0) enterEdit(i); });
+cv.addEventListener('wheel', e => {
+  if (edit < 0 || !inRect(toBanner(e), tiles[edit])) return;
+  e.preventDefault(); zoomTile(edit, Math.exp(-e.deltaY * .0015));
+}, { passive: false });
+cv.addEventListener('contextmenu', e => { e.preventDefault(); const i = tileAt(toBanner(e)); if (i >= 0) openMenu(i, e.clientX, e.clientY); });
+$('tbar').addEventListener('click', e => {
+  const a = e.target.closest('button')?.dataset.t; if (!a || edit < 0) return;
+  if (a === 'in') zoomTile(edit, 1.2);
+  if (a === 'out') zoomTile(edit, 1 / 1.2);
+  if (a === 'next') nextImg(edit, 1);
+  if (a === 'reset') { const t = tState(edit); delete t.cx; delete t.cy; delete t.z; draw(); }
+  if (a === 'done') exitEdit();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeMenu(); if (edit >= 0) exitEdit(); }
+  if (edit >= 0 && /^Arrow/.test(e.key) && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+    e.preventDefault(); const t = tState(edit), it = imgFor(edit); if (!it) return;
+    const g = geom(edit, it.src), st = 6;
+    t.cx = g.cx + (e.key === 'ArrowLeft' ? st : e.key === 'ArrowRight' ? -st : 0) / g.dw;
+    t.cy = g.cy + (e.key === 'ArrowUp' ? st : e.key === 'ArrowDown' ? -st : 0) / g.dh;
+    draw();
+  }
+});
 
-/* ---------- images ---------- */
+/* right-click menu */
+const menu = $('menu');
+let menuTile = -1;
+function openMenu(i, x, y) {
+  menuTile = i;
+  const t = T[i] || {}, cur = imgFor(i);
+  menu.innerHTML = `
+    <button class="it" data-m="move">Move or zoom image <span class="muted">double-click</span></button>
+    <button class="it" data-m="next">Next image</button>
+    <button class="it" data-m="prev">Previous image</button>
+    <button class="it" data-m="choose">Choose image…</button>
+    <div class="pick" id="pick" hidden></div>
+    <button class="it" data-m="reset">Reset position and zoom</button>
+    <hr>
+    ${t.empty ? '<button class="it" data-m="restore">Put an image back</button>' : '<button class="it danger" data-m="remove">Remove image from tile</button>'}`;
+  const pick = menu.querySelector('#pick');
+  usable().forEach(k => {
+    const b = document.createElement('button');
+    b.dataset.id = images[k].id; b.style.backgroundImage = `url("${images[k].url}")`;
+    b.setAttribute('aria-label', images[k].label); if (cur && cur.id === images[k].id) b.setAttribute('aria-current', 'true');
+    pick.append(b);
+  });
+  menu.hidden = false;
+  const r = menu.getBoundingClientRect();
+  menu.style.left = clamp(x, 8, innerWidth - r.width - 8) + 'px';
+  menu.style.top = clamp(y, 8, innerHeight - r.height - 8) + 'px';
+  menu.querySelector('button').focus({ preventScroll: true });
+}
+function closeMenu() { menu.hidden = true; menuTile = -1; }
+menu.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || menuTile < 0) return;
+  const i = menuTile, t = tState(i);
+  if (b.dataset.id) { t.id = +b.dataset.id; t.empty = false; delete t.cx; delete t.cy; draw(); closeMenu(); return; }
+  const m = b.dataset.m;
+  if (m === 'choose') { const p = menu.querySelector('#pick'); p.hidden = !p.hidden; const r = menu.getBoundingClientRect(); if (r.bottom > innerHeight - 8) menu.style.top = Math.max(8, innerHeight - r.height - 8) + 'px'; return; }
+  closeMenu();
+  if (m === 'move') enterEdit(i);
+  if (m === 'next') nextImg(i, 1);
+  if (m === 'prev') nextImg(i, -1);
+  if (m === 'reset') { delete t.cx; delete t.cy; delete t.z; draw(); }
+  if (m === 'remove') { t.empty = true; draw(); }
+  if (m === 'restore') { t.empty = false; draw(); }
+});
+document.addEventListener('pointerdown', e => { if (!menu.hidden && !menu.contains(e.target)) closeMenu(); });
+addEventListener('resize', closeMenu); addEventListener('scroll', closeMenu, true);
+
+/* ---------- image list ---------- */
 function renderThumbs() {
   const box = $('thumbs'); box.innerHTML = '';
   order.forEach((k, pos) => {
     const it = images[k];
     const d = document.createElement('div'); d.className = 'thumb' + (it.bad ? ' bad' : '');
-    const v = it.src instanceof HTMLCanvasElement ? it.src : Object.assign(new Image(), { src: it.src.src, alt: '' });
-    if (v === it.src) { const c = document.createElement('canvas'); c.width = c.height = 120; c.getContext('2d').drawImage(v, 0, 0, 120, 120); d.append(c); } else d.append(v);
+    const im = new Image(); im.alt = ''; im.src = it.url; d.append(im);
     const n = document.createElement('span'); n.className = 'n'; n.textContent = it.bad ? 'Failed' : pos + 1; d.append(n);
     const tb = document.createElement('div'); tb.className = 'tb';
     tb.innerHTML = `<button data-a="l" aria-label="Move earlier">‹</button><button data-a="x" aria-label="Remove">×</button><button data-a="r" aria-label="Move later">›</button>`;
@@ -484,26 +689,21 @@ function renderThumbs() {
     });
     d.append(tb); box.append(d);
   });
-  const real = order.filter(k => !images[k].sample).length;
-  $('count').textContent = order.length ? `${order.length} image${order.length > 1 ? 's' : ''} · ${tilesCount()} tiles` : 'No images yet';
   $('sampleNote').style.display = order.some(k => images[k].sample) ? '' : 'none';
 }
 function refresh() { renderThumbs(); draw(); syncUI(); }
-function dropSamples() { if (order.every(k => images[k].sample)) order = []; }
 function addImage(url, label, isFile) {
   const im = new Image();
   if (!isFile) im.crossOrigin = 'anonymous';
-  const it = { id: nid++, src: im, label };
-  im.onload = () => { if (im.decode) im.decode().catch(() => { }).then(refresh); else refresh(); };
+  const it = { id: nid++, src: im, url, label };
+  im.onload = () => refresh();
   im.onerror = () => { it.bad = true; refresh(); toast('That link didn’t load. Try saving the image and uploading it.'); };
   im.src = url;
-  dropSamples();
+  if (order.length && order.every(k => images[k].sample)) { order = []; T = {}; }
   images.push(it); order.push(images.length - 1);
-  renderThumbs();
+  renderThumbs(); syncUI();
 }
-function addFiles(files) {
-  [...files].filter(f => f.type.startsWith('image/')).forEach(f => addImage(URL.createObjectURL(f), f.name, true));
-}
+function addFiles(files) { [...files].filter(f => f.type.startsWith('image/')).forEach(f => addImage(URL.createObjectURL(f), f.name, true)); }
 $('file').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
 const drop = $('drop');
 ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
@@ -516,8 +716,8 @@ $('urlForm').addEventListener('submit', e => {
   addImage(u, u, false); $('url').value = '';
 });
 $('shuffle').addEventListener('click', () => { for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[order[i], order[j]] = [order[j], order[i]]; } refresh(); });
-$('resetTiles').addEventListener('click', () => { picks = {}; draw(); });
-$('clear').addEventListener('click', () => { order = []; picks = {}; refresh(); });
+$('resetTiles').addEventListener('click', () => { T = {}; draw(); });
+$('clear').addEventListener('click', () => { order = []; T = {}; refresh(); });
 
 /* ---------- export ---------- */
 let dl = null;
@@ -528,9 +728,9 @@ function exportBlob(type) {
   return new Promise((res, rej) => { try { c.toBlob(b => b ? res(b) : rej(new Error('empty')), type, .92); } catch (err) { rej(err); } });
 }
 async function saveAs(ext) {
-  const type = ext === 'png' ? 'image/png' : 'image/jpeg', name = `x-banner-${S.bw * (S.hi ? 2 : 1)}x${S.bh * (S.hi ? 2 : 1)}.${ext}`;
+  const type = ext === 'png' ? 'image/png' : 'image/jpeg', k = S.hi ? 2 : 1, name = `x-banner-${S.bw * k}x${S.bh * k}.${ext}`;
   let blob;
-  try { blob = await exportBlob(type); }
+  try { await document.fonts?.ready; blob = await exportBlob(type); }
   catch { toast('An image from a link blocks saving. Upload it as a file instead.'); return; }
   if (dl) {
     try { await dl.save({ filename: name, data: blob }); toast('Saved ' + name); }
@@ -548,14 +748,14 @@ if (window.claude?.use) window.claude.use('downloads').then(d => { dl = d; }).ca
 /* ---------- preview ---------- */
 let avURL = '';
 function fillPreview() {
-  try { $('pBan').src = cv.toDataURL('image/png'); } catch { $('pBan').removeAttribute('src'); }
+  try { const c = document.createElement('canvas'); c.width = S.bw; c.height = S.bh; render(c.getContext('2d'), S.bw, S.bh); $('pBan').src = c.toDataURL('image/png'); } catch { $('pBan').removeAttribute('src'); }
   $('pName').textContent = S.name || 'Your Name';
   $('pHandle').textContent = '@' + (S.handle || 'yourhandle').replace(/^@/, '');
   const av = $('pAv');
   av.style.backgroundImage = avURL ? `url("${avURL}")` : '';
   av.textContent = avURL ? '' : (S.name || 'Y').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
 }
-$('previewBtn').addEventListener('click', () => { fillPreview(); $('dlg').showModal(); });
+$('previewBtn').addEventListener('click', () => { if (edit >= 0) exitEdit(); fillPreview(); $('dlg').showModal(); });
 $('closeDlg').addEventListener('click', () => $('dlg').close());
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
 $('device').addEventListener('click', e => {
@@ -570,15 +770,19 @@ $('avIn').addEventListener('change', e => { const f = e.target.files[0]; if (f) 
 /* ---------- misc ---------- */
 let tt;
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
-function save() { try { localStorage.setItem('xbm', JSON.stringify(S)); } catch { } }
+const KEY = 'xbm-v2';
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } }
 function start(data) {
   let saved = data && data.S;
-  if (!saved) try { saved = JSON.parse(localStorage.getItem('xbm') || 'null'); } catch { }
+  if (!saved) try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { }
   if (saved) for (const k in S) if (k in saved && typeof saved[k] === typeof S[k]) S[k] = saved[k];
+  if (data && data.T) T = data.T;
   refresh();
+  document.fonts?.load(fontStr(40)).then(draw).catch(() => { });
+  document.fonts?.ready.then(draw);
 }
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({ S }));
+hot?.snapshot?.(() => ({ S, T }));
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
 }
 </script>
