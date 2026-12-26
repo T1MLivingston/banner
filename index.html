@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>X Banner Maker</title>
-<meta name="claude:search" content="X Banner Maker is a header-image editor for an X profile. You lay images into a 1500 by 500 grid, change the number of tiles, shift rows or mix tile sizes, then drag and zoom each image inside its tile. You can color the lines, add a soft color fade from the edges and put a text title on top in script, bold or pixel fonts. A preview shows the banner on a mock profile page, and the result saves as PNG or JPEG. It resembles a photo collage or grid layout maker.">
+<meta name="claude:search" content="X Banner Maker is a header-image editor for an X profile. You lay images into a 1500 by 500 grid, change the number of tiles, shift rows or mix tile sizes, then drag and zoom each image inside its tile. You can color the lines, add a soft color fade from the edges and put a text title on top in script, bold or pixel fonts. A preview shows the banner on a mock profile page, and the result saves as PNG or JPEG, sized for upload from either the phone app or a computer. It resembles a photo collage or grid layout maker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Pacifico&family=Dancing+Script:wght@700&family=Great+Vibes&family=Lobster&family=Satisfy&family=Permanent+Marker&family=Caveat:wght@700&family=Bebas+Neue&family=Anton&family=Bangers&family=Righteous&family=Playfair+Display:wght@800&family=Press+Start+2P&family=Monoton&display=swap" rel="stylesheet">
@@ -32,6 +32,12 @@ button{cursor:pointer}
 .showzones .zone{display:block}
 .zone.av{border:2px dashed rgba(255,255,255,.85);border-radius:50%;background:rgba(0,0,0,.25)}
 .zone.crop{left:0;right:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 8px,transparent 8px 16px)}
+.zone.side{top:0;bottom:0;background:repeating-linear-gradient(-45deg,rgba(249,24,128,.28) 0 8px,transparent 8px 16px);border:0 dashed rgba(249,24,128,.9)}
+#zL{left:0;border-right-width:2px}#zR{right:0;border-left-width:2px}
+.target{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px;font-size:14px;color:#cbd2d9}
+.target .seg button{background:transparent;color:#eef1f4;border-color:#39414b}
+.target .seg button[aria-pressed=true]{background:#eef1f4;color:#0b0b10;border-color:#eef1f4}
+.target p{margin:0;color:#98a2ae;font-size:13px;flex:1 1 260px}
 .zone span{position:absolute;font-size:12px;color:#fff;background:rgba(0,0,0,.6);padding:2px 6px;border-radius:4px;white-space:nowrap}
 .tbar{position:absolute;display:none;gap:4px;padding:4px;border-radius:999px;background:rgba(11,11,16,.9);box-shadow:0 4px 18px rgba(0,0,0,.4);transform:translate(-50%,-100%);z-index:2;white-space:nowrap}
 .editing .tbar{display:flex}
@@ -148,6 +154,8 @@ dialog::backdrop{background:rgba(10,14,18,.7)}
       <canvas id="cv" width="1500" height="500" aria-label="Banner preview. Double-click a tile to move its image, right-click for options."></canvas>
       <div class="zone crop" id="zTop"><span style="left:8px;top:4px">May crop on some screens</span></div>
       <div class="zone crop" id="zBot"></div>
+      <div class="zone side" id="zL"><span style="left:6px;bottom:6px">Phone app cuts this off</span></div>
+      <div class="zone side" id="zR"></div>
       <div class="zone av" id="zAv"><span style="left:50%;top:50%;transform:translate(-50%,-50%)">Profile photo</span></div>
       <div class="tbar" id="tbar">
         <button data-t="out" aria-label="Zoom out">−</button>
@@ -157,12 +165,17 @@ dialog::backdrop{background:rgba(10,14,18,.7)}
         <button data-t="done" class="done">Done</button>
       </div>
     </div>
+    <div class="target">
+      <span>Uploading to X from</span>
+      <div class="seg" id="target"><button data-v="phone">Phone app</button><button data-v="web">Computer</button></div>
+      <p id="targetNote"></p>
+    </div>
     <p class="hint"><b>Double-click</b> a tile, then drag to move the image inside it (scroll or use + to zoom). <b>Right-click</b> a tile to swap, pick or remove its image. <b>Drag the text</b> to place it.</p>
     <div class="actions">
       <button class="btn pri" id="previewBtn">Preview on profile</button>
       <button class="btn" id="pngBtn">Save PNG</button>
       <button class="btn" id="jpgBtn">Save JPEG</button>
-      <label class="chk" style="color:#cbd2d9"><input type="checkbox" id="hi"> Export at 2× (3000 × 1000)</label>
+      <label class="chk" style="color:#cbd2d9"><input type="checkbox" id="hi"> <span id="hiL">Export at 2×</span></label>
       <label class="chk" style="color:#cbd2d9"><input type="checkbox" id="zones"> Show photo and crop zones</label>
     </div>
   </div>
@@ -325,7 +338,7 @@ const S = {
   gap: 10, radius: 14, lineColor: '#0b0b10', lineColor2: '#1d9bf0', lineGrad: false, outer: true,
   washC: '#1d9bf0', washS: 0, washR: 35, washE: 'all', washTop: true,
   tint: '#1d9bf0', tintA: 0, zoom: 100, gray: false, empty: '#1c2229',
-  bw: 1500, bh: 500, zones: false, hi: false,
+  bw: 1500, bh: 500, zones: false, hi: false, target: 'phone',
   textOn: true, text: 'Teacher 96', font: 'Pacifico', tsize: 120, trot: -4, tcolor: '#ffffff', tstroke: '#0b0b10',
   tstrokeW: 8, tshadow: true, tbox: false, tboxC: '#0b0b10', tx: 50, ty: 50,
   name: 'Your Name', handle: 'yourhandle'
@@ -496,7 +509,13 @@ function placeZones() {
   const crop = Math.max(0, (H - W / 3) / 2) / H * 100 + 7;
   $('zTop').style.cssText = `top:0;height:${crop}%`;
   $('zBot').style.cssText = `bottom:0;height:${crop}%`;
+  // X's iPhone app crops headers at 2.5:1 before upload. A 3:1 file loses its sides there.
+  const side = S.target === 'web' ? Math.max(0, (W - H * 2.5) / 2) / W * 100 : 0;
+  $('zL').style.width = $('zR').style.width = side + '%';
+  $('zL').style.display = $('zR').style.display = side ? '' : 'none';
 }
+const PHONE = 2.5;
+function outSize(k) { const w = S.bw * k, h = S.bh * k; return S.target === 'phone' ? [w, Math.max(h, Math.round(w / PHONE))] : [w, h]; }
 
 /* ---------- controls ---------- */
 const ranges = ['cols', 'rows', 'offset', 'mix', 'gap', 'radius', 'washS', 'washR', 'tintA', 'zoom', 'tsize', 'trot', 'tstrokeW'];
@@ -514,6 +533,12 @@ function syncUI() {
   $('bw').value = S.bw; $('bh').value = S.bh;
   $('dims').textContent = `${S.bw} × ${S.bh} px · ${tiles.length} tiles`;
   document.querySelectorAll('#layout button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.layout));
+  document.querySelectorAll('#target button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.target));
+  const [ow, oh] = outSize(1), [hw, hh] = outSize(2);
+  $('hiL').textContent = `Export at 2× (${hw} × ${hh})`;
+  $('targetNote').textContent = S.target === 'phone'
+    ? `Saves ${ow} × ${oh}: your banner plus a strip of line color above and below, so X’s phone crop box fits the whole width. In the crop screen, just tap the check mark.`
+    : `Saves ${ow} × ${oh}, the exact size X uses. Upload it from x.com in a browser. The phone app would cut off the pink-striped sides.`;
   document.querySelectorAll('#washE button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.washE));
   document.querySelectorAll('#fonts button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === S.font));
   $('offRow').style.display = /brick|stagger/.test(S.layout) ? '' : 'none';
@@ -528,7 +553,7 @@ ranges.forEach(k => $(k).addEventListener('input', e => { S[k] = +e.target.value
 colors.forEach(k => $(k).addEventListener('input', e => { S[k] = e.target.value; update(); }));
 checks.forEach(k => $(k).addEventListener('change', e => { S[k] = e.target.checked; update(); }));
 const seg = (id, key, after) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S[key] = b.dataset.v; after?.(); update(); } });
-seg('layout', 'layout'); seg('washE', 'washE', () => { if (!S.washS) S.washS = 35; });
+seg('layout', 'layout'); seg('target', 'target', () => { if (S.target === 'web') S.zones = true; }); seg('washE', 'washE', () => { if (!S.washS) S.washS = 35; });
 $('reseed').addEventListener('click', () => { S.seed = Math.floor(Math.random() * 1e9); update(); });
 const sizeIn = () => { const w = +$('bw').value, h = +$('bh').value; if (w >= 300 && w <= 4000 && h >= 100 && h <= 4000) { S.bw = w; S.bh = h; update(); } };
 $('bw').addEventListener('change', sizeIn); $('bh').addEventListener('change', sizeIn);
@@ -722,13 +747,20 @@ $('clear').addEventListener('click', () => { order = []; T = {}; refresh(); });
 /* ---------- export ---------- */
 let dl = null;
 function exportBlob(type) {
-  const k = S.hi ? 2 : 1, c = document.createElement('canvas');
-  c.width = S.bw * k; c.height = S.bh * k;
-  render(c.getContext('2d'), c.width, c.height);
+  const k = S.hi ? 2 : 1, c = document.createElement('canvas'), g = c.getContext('2d');
+  [c.width, c.height] = outSize(k);
+  const pad = (c.height - S.bh * k) / 2;
+  if (pad) { // phone file: extend with bands so the app's 2.5:1 crop box takes the whole banner
+    if (S.lineGrad) { const lg = g.createLinearGradient(0, 0, c.width, c.height); lg.addColorStop(0, S.lineColor); lg.addColorStop(1, S.lineColor2); g.fillStyle = lg; }
+    else g.fillStyle = S.lineColor;
+    g.fillRect(0, 0, c.width, c.height);
+    g.translate(0, pad);
+  }
+  render(g, S.bw * k, S.bh * k);
   return new Promise((res, rej) => { try { c.toBlob(b => b ? res(b) : rej(new Error('empty')), type, .92); } catch (err) { rej(err); } });
 }
 async function saveAs(ext) {
-  const type = ext === 'png' ? 'image/png' : 'image/jpeg', k = S.hi ? 2 : 1, name = `x-banner-${S.bw * k}x${S.bh * k}.${ext}`;
+  const type = ext === 'png' ? 'image/png' : 'image/jpeg', [w, h] = outSize(S.hi ? 2 : 1), name = `x-banner-${S.target === 'phone' ? 'phone-' : ''}${w}x${h}.${ext}`;
   let blob;
   try { await document.fonts?.ready; blob = await exportBlob(type); }
   catch { toast('An image from a link blocks saving. Upload it as a file instead.'); return; }
