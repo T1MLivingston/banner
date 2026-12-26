@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>X Banner Maker</title>
-<meta name="claude:search" content="X Banner Maker is a header-image editor for an X profile. You lay images into a 1500 by 500 grid, change the number of tiles, shift rows or mix tile sizes, then drag and zoom each image inside its tile. You can color the lines, add a soft color fade from the edges and put a text title on top in script, bold or pixel fonts. A preview shows the banner on a mock profile page, and the result saves as PNG or JPEG, sized for upload from either the phone app or a computer. It resembles a photo collage or grid layout maker.">
+<meta name="claude:search" content="X Banner Maker is a header-image editor for an X profile. You lay images into a 1500 by 500 grid, change the number of tiles, shift rows or mix tile sizes, then drag and zoom each image inside its tile. You can color the lines, add a soft color fade from the edges and put a text title on top in script, bold or pixel fonts. A preview shows the banner on a mock profile page, and the result saves as PNG or JPEG, with the grid kept inside the part of the header X actually shows. It resembles a photo collage or grid layout maker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Pacifico&family=Dancing+Script:wght@700&family=Great+Vibes&family=Lobster&family=Satisfy&family=Permanent+Marker&family=Caveat:wght@700&family=Bebas+Neue&family=Anton&family=Bangers&family=Righteous&family=Playfair+Display:wght@800&family=Press+Start+2P&family=Monoton&display=swap" rel="stylesheet">
@@ -121,7 +121,7 @@ dialog::backdrop{background:rgba(10,14,18,.7)}
 .close:hover{background:var(--panel)}
 .prof{position:relative;background:var(--bg)}
 .prof.mobile{max-width:390px;margin:0 auto}
-.prof .ban{width:100%;aspect-ratio:3/1;display:block;object-fit:cover;background:#333}
+.prof .ban{width:100%;aspect-ratio:5/2;display:block;object-fit:cover;background:#333}
 .prof .av{position:absolute;left:16px;width:22.2%;aspect-ratio:1;border-radius:50%;border:4px solid var(--bg);background:#8899a6 center/cover;transform:translateY(-50%);display:grid;place-items:center;color:#fff;font:600 clamp(18px,5vw,34px) "Space Grotesk",sans-serif}
 .prof.mobile .av{width:21%;border-width:3px}
 .prof .body{padding:12px 16px 18px}
@@ -161,7 +161,7 @@ dialog::backdrop{background:rgba(10,14,18,.7)}
       <canvas id="cv" width="1500" height="500" aria-label="Banner preview. Double-click a tile to move its image, right-click for options."></canvas>
       <div class="zone crop" id="zTop"><span style="left:8px;top:4px">May crop on some screens</span></div>
       <div class="zone crop" id="zBot"></div>
-      <div class="zone side" id="zL"><span style="left:6px;bottom:6px">Phone app cuts this off</span></div>
+      <div class="zone side" id="zL"><span style="left:6px;bottom:6px">X trims this</span></div>
       <div class="zone side" id="zR"></div>
       <div class="zone av" id="zAv"><span style="left:50%;top:50%;transform:translate(-50%,-50%)">Profile photo</span></div>
       <div class="tbar" id="tbar">
@@ -173,8 +173,7 @@ dialog::backdrop{background:rgba(10,14,18,.7)}
       </div>
     </div>
     <div class="target">
-      <span>Uploading to X from</span>
-      <div class="seg" id="target"><button data-v="phone">Phone app</button><button data-v="web">Computer</button></div>
+      <label class="chk" style="margin:0"><input type="checkbox" id="safe" checked> Keep every tile inside the part X shows</label>
       <p id="targetNote"></p>
     </div>
     <p class="hint"><b>Double-click</b> a tile, then drag to move the image inside it (scroll or use + to zoom). <b>Right-click</b> a tile to swap, pick or remove its image. <b>Drag the text</b> to place it.</p>
@@ -360,7 +359,7 @@ const S = {
   gap: 10, radius: 14, lineColor: '#0b0b10', lineColor2: '#1d9bf0', lineGrad: false, outer: true,
   washC: '#1d9bf0', washS: 0, washR: 35, washE: 'all', washTop: true,
   tint: '#1d9bf0', tintA: 0, zoom: 100, gray: false, empty: '#1c2229',
-  bw: 1500, bh: 500, zones: false, hi: false, target: 'phone',
+  bw: 1500, bh: 500, zones: false, hi: false, safe: true,
   textOn: true, text: 'Teacher 96', font: 'Great Vibes', tsize: 160, tweight: 0, trot: -4, tcolor: '#ffffff', tstroke: '#0b0b10',
   tstrokeW: 8, tshadow: true, tbox: false, tboxC: '#0b0b10', tx: 50, ty: 50,
   name: 'Your Name', handle: 'yourhandle'
@@ -382,22 +381,22 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /* ---------- layout: always fills the whole banner ---------- */
 function cells(W, H) {
-  const g = S.gap, e = S.outer ? g : 0, R = S.rows, iw = W - 2 * e, ih = H - 2 * e;
-  const ch = (ih - g * (R - 1)) / R;
+  const g = S.gap, e = S.outer ? g : 0, R = S.rows, sx = S.safe ? safeSide(W, H) : 0;
+  const iw = W - 2 * sx - 2 * e, ih = H - 2 * e, ch = (ih - g * (R - 1)) / R;
   const C = S.square ? Math.max(1, Math.round((iw + g) / (ch + g))) : S.cols;
-  return { g, e, R, C, iw, ih, ch, cw: (iw - g * (C - 1)) / C };
+  return { g, e, ox: sx + e, R, C, iw, ih, ch, cw: (iw - g * (C - 1)) / C };
 }
 function layoutTiles(W, H) {
-  const { g, e, R, C, iw, ih, ch, cw } = cells(W, H), out = [];
-  out.bounds = [e, e, iw, ih];
-  const X = v => e + v, Y = v => e + v;
+  const { g, e, ox, R, C, iw, ih, ch, cw } = cells(W, H), out = [];
+  out.bounds = [ox, e, iw, ih];
+  const X = v => ox + v, Y = v => e + v;
   if (S.layout === 'grid') {
     for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) out.push([X(c * (cw + g)), Y(r * (ch + g)), cw, ch]);
   } else if (S.layout === 'brick') {
     const px = cw + g;
     for (let r = 0; r < R; r++) {
       const sh = (r % 2) * (S.offset / 100) * px;
-      for (let c = -1; c <= C; c++) { const x = X(c * px + sh); if (x + cw > e + .5 && x < e + iw - .5) out.push([x, Y(r * (ch + g)), cw, ch]); }
+      for (let c = -1; c <= C; c++) { const x = X(c * px + sh); if (x + cw > ox + .5 && x < ox + iw - .5) out.push([x, Y(r * (ch + g)), cw, ch]); }
     }
   } else if (S.layout === 'stagger') {
     const py = ch + g;
@@ -550,23 +549,25 @@ function placeZones() {
   $('box').style.setProperty('--ar', S.bw + '/' + S.bh);
   $('box').classList.toggle('showzones', S.zones);
   const H = S.bh, W = S.bw, d = W * 133 / 600;
-  Object.assign($('zAv').style, { width: d / W * 100 + '%', height: d / H * 100 + '%', left: 16 / 600 * 100 + '%', top: (H - d / 2) / H * 100 + '%' });
+  const sw = W - 2 * safeSide(W, H), ad = sw * .228, al = safeSide(W, H) + sw * .031;
+  Object.assign($('zAv').style, { width: ad / W * 100 + '%', height: ad / H * 100 + '%', left: al / W * 100 + '%', top: (H - ad / 2) / H * 100 + '%' });
   const crop = Math.max(0, (H - W / 3) / 2) / H * 100 + 7;
   $('zTop').style.cssText = `top:0;height:${crop}%`;
   $('zBot').style.cssText = `bottom:0;height:${crop}%`;
-  // X's iPhone app crops headers at 2.5:1 before upload. A 3:1 file loses its sides there.
-  const side = S.target === 'web' ? Math.max(0, (W - H * 2.5) / 2) / W * 100 : 0;
+  const side = safeSide(W, H) / W * 100;
   $('zL').style.width = $('zR').style.width = side + '%';
   $('zL').style.display = $('zR').style.display = side ? '' : 'none';
 }
-const PHONE = 2.5;
-function outSize(k) { const w = S.bw * k, h = S.bh * k; return S.target === 'phone' ? [w, Math.max(h, Math.round(w / PHONE))] : [w, h]; }
+// X shows the header at 2.5:1 (on profiles and in the phone app's upload crop): full height, middle of the width.
+const SHOWN = 2.5;
+function safeSide(W, H) { return Math.max(0, (W - H * SHOWN) / 2); }
+function outSize(k) { return [S.bw * k, S.bh * k]; }
 
 /* ---------- controls ---------- */
 const ranges = ['cols', 'rows', 'offset', 'mix', 'gap', 'radius', 'washS', 'washR', 'tintA', 'zoom', 'tsize', 'tweight', 'trot', 'tstrokeW'];
 const units = { offset: '%', mix: '%', gap: 'px', radius: 'px', washS: '%', washR: '%', tintA: '%', zoom: '%', tsize: 'px', tweight: '', trot: '°', tstrokeW: 'px' };
 const colors = ['lineColor', 'lineColor2', 'washC', 'tint', 'empty', 'tcolor', 'tstroke', 'tboxC'];
-const checks = ['square', 'outer', 'lineGrad', 'washTop', 'gray', 'zones', 'hi', 'textOn', 'tshadow', 'tbox'];
+const checks = ['safe', 'square', 'outer', 'lineGrad', 'washTop', 'gray', 'zones', 'hi', 'textOn', 'tshadow', 'tbox'];
 function syncUI() {
   ranges.forEach(k => { $(k).value = S[k]; $(k + 'O').textContent = S[k] + (units[k] || ''); });
   const c = cells(S.bw, S.bh);
@@ -578,12 +579,11 @@ function syncUI() {
   $('bw').value = S.bw; $('bh').value = S.bh;
   $('dims').textContent = `${S.bw} × ${S.bh} px · ${tiles.length} tiles`;
   document.querySelectorAll('#layout button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.layout));
-  document.querySelectorAll('#target button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.target));
-  const [ow, oh] = outSize(1), [hw, hh] = outSize(2);
+  const [hw, hh] = outSize(2), cut = Math.round(safeSide(S.bw, S.bh));
   $('hiL').textContent = `Export at 2× (${hw} × ${hh})`;
-  $('targetNote').textContent = S.target === 'phone'
-    ? `Saves ${ow} × ${oh}: your banner plus a strip of line color above and below, so X’s phone crop box fits the whole width. In the crop screen, just tap the check mark.`
-    : `Saves ${ow} × ${oh}, the exact size X uses. Upload it from x.com in a browser. The phone app would cut off the pink-striped sides.`;
+  $('targetNote').textContent = S.safe
+    ? `X trims about ${cut} px off each side, so the grid sits in the middle ${S.bw - 2 * cut} px. Saves ${S.bw} × ${S.bh}; upload it from the app or the website.`
+    : `Tiles fill the full width. X will cut about ${cut} px off each side.`;
   document.querySelectorAll('#washE button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.washE));
   document.querySelectorAll('#fonts button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === S.font));
   $('offRow').style.display = /brick|stagger/.test(S.layout) ? '' : 'none';
@@ -598,7 +598,7 @@ ranges.forEach(k => $(k).addEventListener('input', e => { S[k] = +e.target.value
 colors.forEach(k => $(k).addEventListener('input', e => { S[k] = e.target.value; update(); }));
 checks.forEach(k => $(k).addEventListener('change', e => { S[k] = e.target.checked; update(); }));
 const seg = (id, key, after) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S[key] = b.dataset.v; after?.(); update(); } });
-seg('layout', 'layout'); seg('target', 'target', () => { if (S.target === 'web') S.zones = true; }); seg('washE', 'washE', () => { if (!S.washS) S.washS = 35; });
+seg('layout', 'layout'); seg('washE', 'washE', () => { if (!S.washS) S.washS = 35; });
 $('reseed').addEventListener('click', () => { S.seed = Math.floor(Math.random() * 1e9); update(); });
 const sizeIn = () => { const w = +$('bw').value, h = +$('bh').value; if (w >= 300 && w <= 4000 && h >= 100 && h <= 4000) { S.bw = w; S.bh = h; update(); } };
 $('bw').addEventListener('change', sizeIn); $('bh').addEventListener('change', sizeIn);
@@ -832,18 +832,11 @@ let dl = null;
 function exportBlob(type) {
   const k = S.hi ? 2 : 1, c = document.createElement('canvas'), g = c.getContext('2d');
   [c.width, c.height] = outSize(k);
-  const pad = (c.height - S.bh * k) / 2;
-  if (pad) { // phone file: extend with bands so the app's 2.5:1 crop box takes the whole banner
-    if (S.lineGrad) { const lg = g.createLinearGradient(0, 0, c.width, c.height); lg.addColorStop(0, S.lineColor); lg.addColorStop(1, S.lineColor2); g.fillStyle = lg; }
-    else g.fillStyle = S.lineColor;
-    g.fillRect(0, 0, c.width, c.height);
-    g.translate(0, pad);
-  }
   render(g, S.bw * k, S.bh * k);
   return new Promise((res, rej) => { try { c.toBlob(b => b ? res(b) : rej(new Error('empty')), type, .92); } catch (err) { rej(err); } });
 }
 async function saveAs(ext) {
-  const type = ext === 'png' ? 'image/png' : 'image/jpeg', [w, h] = outSize(S.hi ? 2 : 1), name = `x-banner-${S.target === 'phone' ? 'phone-' : ''}${w}x${h}.${ext}`;
+  const type = ext === 'png' ? 'image/png' : 'image/jpeg', [w, h] = outSize(S.hi ? 2 : 1), name = `x-banner-${w}x${h}.${ext}`;
   let blob;
   try { await document.fonts?.ready; blob = await exportBlob(type); }
   catch { toast('An image from a link blocks saving. Upload it as a file instead.'); return; }
