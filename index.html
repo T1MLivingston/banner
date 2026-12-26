@@ -137,6 +137,13 @@ dialog::backdrop{background:rgba(10,14,18,.7)}
 .prof .tabs span:first-child{color:var(--ink);box-shadow:inset 0 -4px 0 var(--acc)}
 .mfoot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px 12px;padding:12px 16px 16px;border-top:1px solid var(--line);font-size:14px}
 .mfoot label{display:grid;gap:4px}
+.repbody{padding:14px 16px 16px;display:grid;gap:12px}
+.repnew{display:flex;align-items:center;gap:12px}
+.repnew img{width:72px;height:72px;border-radius:10px;object-fit:cover;border:2px solid var(--acc)}
+.repgrid{display:grid;grid-template-columns:repeat(var(--c,5),minmax(0,1fr));gap:6px}
+.repgrid button{position:relative;aspect-ratio:1;border:2px solid transparent;border-radius:8px;padding:0;background:#222 center/cover}
+.repgrid button:hover,.repgrid button:focus-visible{border-color:#e0245e}
+.repgrid button span{position:absolute;top:4px;left:4px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:0 6px;border-radius:999px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0b0b10;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -253,7 +260,9 @@ dialog::backdrop{background:rgba(10,14,18,.7)}
           <div class="row stack"><span>Font</span><div class="fonts" id="fonts"></div></div>
         </div>
         <div>
-          <div class="row"><span>Size</span><input type="range" id="tsize" min="20" max="320" value="120"><output id="tsizeO"></output></div>
+          <div class="row"><span>Size</span><input type="range" id="tsize" min="20" max="360" value="160"><output id="tsizeO"></output></div>
+          <div class="row"><span>Letter weight</span><input type="range" id="tweight" min="-8" max="10" value="0" step="1"><output id="tweightO"></output></div>
+          <p class="muted" style="margin:-4px 0 6px">Left makes the letters thinner, right makes them bolder. Works on every font.</p>
           <div class="row"><span>Tilt</span><input type="range" id="trot" min="-20" max="20" value="-4"><output id="trotO"></output></div>
           <div class="row two"><span>Color</span><div style="display:flex;gap:8px;align-items:center"><input type="color" id="tcolor" value="#ffffff"><div class="swatches" id="tSw" style="margin:0"></div></div></div>
           <div class="row two"><span>Outline</span><input type="color" id="tstroke" value="#0b0b10"></div>
@@ -285,7 +294,7 @@ dialog::backdrop{background:rgba(10,14,18,.7)}
         <button class="btn lite sm" id="clear">Remove all</button>
       </div>
       <div class="thumbs" id="thumbs"></div>
-      <p class="muted" id="sampleNote">These are the starter images. Add your own and they replace the starters.</p>
+      <p class="muted" id="sampleNote">These are the starter images. When you add one, you choose which image it replaces.</p>
       <p class="muted">Images from links only load when their site allows it. If a link fails, save the image and upload it instead.</p>
     </div>
 
@@ -293,6 +302,19 @@ dialog::backdrop{background:rgba(10,14,18,.7)}
 </section>
 
 <div class="menu" id="menu" role="menu" hidden></div>
+
+<dialog id="rep" aria-label="Choose which image to replace">
+  <div class="mhead"><strong>Which image should this replace?</strong><button class="close" id="repX" aria-label="Cancel">×</button></div>
+  <div class="repbody">
+    <div class="repnew"><img id="repImg" alt="New image"><span class="muted" id="repLeft"></span></div>
+    <p class="muted" style="margin:0">Tap an image to swap it out. It leaves the grid and the new one takes its spot.</p>
+    <div class="repgrid" id="repGrid"></div>
+    <div class="actions" style="margin-top:4px">
+      <button class="btn lite sm" id="repAdd">Add without removing any</button>
+      <button class="btn lite sm" id="repSkip">Don’t add this one</button>
+    </div>
+  </div>
+</dialog>
 
 <dialog id="dlg" aria-label="Profile preview">
   <div class="mhead">
@@ -339,7 +361,7 @@ const S = {
   washC: '#1d9bf0', washS: 0, washR: 35, washE: 'all', washTop: true,
   tint: '#1d9bf0', tintA: 0, zoom: 100, gray: false, empty: '#1c2229',
   bw: 1500, bh: 500, zones: false, hi: false, target: 'phone',
-  textOn: true, text: 'Teacher 96', font: 'Pacifico', tsize: 120, trot: -4, tcolor: '#ffffff', tstroke: '#0b0b10',
+  textOn: true, text: 'Teacher 96', font: 'Great Vibes', tsize: 160, tweight: 0, trot: -4, tcolor: '#ffffff', tstroke: '#0b0b10',
   tstrokeW: 8, tshadow: true, tbox: false, tboxC: '#0b0b10', tx: 50, ty: 50,
   name: 'Your Name', handle: 'yourhandle'
 };
@@ -349,9 +371,9 @@ let T = {};        // per-tile: {pick, id, cx, cy, z, empty}
 let tiles = [], textBox = null, edit = -1;
 let nid = 1;
 
-(window.DEFAULT_IMAGES || []).forEach((u, i) => {
-  const im = new Image(); im.onload = () => { draw(); }; im.src = u;
-  images.push({ id: nid++, src: im, url: u, label: 'Starter ' + (i + 1), sample: true });
+(window.DEFAULT_IMAGES || []).forEach((d, i) => {
+  const u = d.src || d, im = new Image(); im.onload = () => { draw(); }; im.src = u;
+  images.push({ id: nid++, src: im, url: u, label: d.name || 'Starter ' + (i + 1), sample: true });
 });
 order = images.map((_, i) => i);
 
@@ -437,25 +459,48 @@ function glow(g, W, H) {
   if (e === 'tb' || e === 'bottom') edge(0, H, 0, H - ry);
 }
 function fontStr(size) { const f = FONTS.find(f => f[0] === S.font) || FONTS[0]; return `${f[1]} ${size}px "${f[0]}", cursive`; }
+function layer(w, h) { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; }
 function drawText(g, k) {
-  const lines = S.text.split('\n').filter((l, i, a) => l.trim() || a.length === 1);
-  if (!S.textOn || !S.text.trim()) { return null; }
-  const size = S.tsize * k, lh = size * 1.12;
-  g.save();
-  g.font = fontStr(size); g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (!S.textOn || !S.text.trim()) return null;
+  const lines = S.text.split('\n');
+  const size = S.tsize * k, lh = size * 1.12, ow = S.tstrokeW * k;
+  const wt = S.tweight * size * (S.tweight < 0 ? .0012 : .004); // px per side, scaled to the text size
+  g.save(); g.font = fontStr(size);
   const w = Math.max(...lines.map(l => g.measureText(l).width)), h = lh * lines.length;
-  const cx = S.tx / 100 * S.bw * k, cy = S.ty / 100 * S.bh * k;
-  g.translate(cx, cy); g.rotate(S.trot * Math.PI / 180);
-  if (S.tbox) { const px = size * .35, py = size * .18; g.fillStyle = hexA(S.tboxC, .78); rr(g, -w / 2 - px, -h / 2 - py, w + 2 * px, h + 2 * py, size * .25); g.fill(); }
-  lines.forEach((l, i) => {
-    const y = -h / 2 + lh * (i + .5);
-    if (S.tshadow) { g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = size * .18; g.shadowOffsetY = size * .05; }
-    if (S.tstrokeW) { g.lineJoin = 'round'; g.lineWidth = S.tstrokeW * 2 * k; g.strokeStyle = S.tstroke; g.strokeText(l, 0, y); g.shadowColor = 'transparent'; }
-    g.fillStyle = S.tcolor; g.fillText(l, 0, y);
-    g.shadowColor = 'transparent';
-  });
   g.restore();
-  const pad = S.tstrokeW * k + size * .15;
+  // 1. letter shapes as a mask, thinned or thickened by the weight setting
+  const m = size * .6 + ow + Math.max(0, wt), LW = w + 2 * m, LH = h + 2 * m;
+  const mask = layer(LW, LH), mg = mask.getContext('2d');
+  mg.font = fontStr(size); mg.textAlign = 'center'; mg.textBaseline = 'middle'; mg.lineJoin = 'round';
+  const ys = lines.map((_, i) => m + lh * (i + .5));
+  lines.forEach((l, i) => mg.fillText(l, LW / 2, ys[i]));
+  if (wt) { // shrink (keep only what every nearby shift covers) or grow (add shifted copies)
+    const base = layer(LW, LH); base.getContext('2d').drawImage(mask, 0, 0);
+    mg.globalCompositeOperation = wt < 0 ? 'destination-in' : 'source-over';
+    const rad = Math.abs(wt);
+    for (const f of [1, .5]) { const n = Math.max(8, Math.ceil(rad * f * 6)); for (let j = 0; j < n; j++) { const t = j / n * Math.PI * 2; mg.drawImage(base, Math.cos(t) * rad * f, Math.sin(t) * rad * f); } }
+    mg.globalCompositeOperation = 'source-over';
+  }
+  const tint = (src, color) => { const c = layer(LW, LH), cg = c.getContext('2d'); cg.drawImage(src, 0, 0); cg.globalCompositeOperation = 'source-in'; cg.fillStyle = color; cg.fillRect(0, 0, LW, LH); return c; };
+  const fill = tint(mask, S.tcolor);
+  // 2. outline that follows the (thinned) letters
+  let outline = null;
+  if (ow > 0) {
+    const o = layer(LW, LH), og = o.getContext('2d');
+    for (const f of [1, .66, .33]) { const n = Math.max(12, Math.ceil(ow * f * 1.6)); for (let j = 0; j < n; j++) { const t = j / n * Math.PI * 2; og.drawImage(mask, Math.cos(t) * ow * f, Math.sin(t) * ow * f); } }
+    og.drawImage(mask, 0, 0);
+    outline = tint(o, S.tstroke);
+  }
+  // 3. place on the banner
+  const cx = S.tx / 100 * S.bw * k, cy = S.ty / 100 * S.bh * k;
+  g.save(); g.translate(cx, cy); g.rotate(S.trot * Math.PI / 180);
+  if (S.tbox) { const px = size * .35, py = size * .18; g.fillStyle = hexA(S.tboxC, .78); rr(g, -w / 2 - px, -h / 2 - py, w + 2 * px, h + 2 * py, size * .25); g.fill(); }
+  if (S.tshadow) { g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = size * .18; g.shadowOffsetY = size * .05; }
+  g.drawImage(outline || fill, -LW / 2, -LH / 2);
+  g.shadowColor = 'transparent';
+  if (outline) g.drawImage(fill, -LW / 2, -LH / 2);
+  g.restore();
+  const pad = ow + size * .15;
   return [(cx - w / 2 - pad) / k, (cy - h / 2 - pad) / k, (w + 2 * pad) / k, (h + 2 * pad) / k];
 }
 function render(g, W, H) {
@@ -518,8 +563,8 @@ const PHONE = 2.5;
 function outSize(k) { const w = S.bw * k, h = S.bh * k; return S.target === 'phone' ? [w, Math.max(h, Math.round(w / PHONE))] : [w, h]; }
 
 /* ---------- controls ---------- */
-const ranges = ['cols', 'rows', 'offset', 'mix', 'gap', 'radius', 'washS', 'washR', 'tintA', 'zoom', 'tsize', 'trot', 'tstrokeW'];
-const units = { offset: '%', mix: '%', gap: 'px', radius: 'px', washS: '%', washR: '%', tintA: '%', zoom: '%', tsize: 'px', trot: '°', tstrokeW: 'px' };
+const ranges = ['cols', 'rows', 'offset', 'mix', 'gap', 'radius', 'washS', 'washR', 'tintA', 'zoom', 'tsize', 'tweight', 'trot', 'tstrokeW'];
+const units = { offset: '%', mix: '%', gap: 'px', radius: 'px', washS: '%', washR: '%', tintA: '%', zoom: '%', tsize: 'px', tweight: '', trot: '°', tstrokeW: 'px' };
 const colors = ['lineColor', 'lineColor2', 'washC', 'tint', 'empty', 'tcolor', 'tstroke', 'tboxC'];
 const checks = ['square', 'outer', 'lineGrad', 'washTop', 'gray', 'zones', 'hi', 'textOn', 'tshadow', 'tbox'];
 function syncUI() {
@@ -717,16 +762,54 @@ function renderThumbs() {
   $('sampleNote').style.display = order.some(k => images[k].sample) ? '' : 'none';
 }
 function refresh() { renderThumbs(); draw(); syncUI(); }
-function addImage(url, label, isFile) {
-  const im = new Image();
-  if (!isFile) im.crossOrigin = 'anonymous';
-  const it = { id: nid++, src: im, url, label };
-  im.onload = () => refresh();
-  im.onerror = () => { it.bad = true; refresh(); toast('That link didn’t load. Try saving the image and uploading it.'); };
-  im.src = url;
-  if (order.length && order.every(k => images[k].sample)) { order = []; T = {}; }
-  images.push(it); order.push(images.length - 1);
-  renderThumbs(); syncUI();
+function loadImage(url, label, isFile) {
+  return new Promise(res => {
+    const im = new Image();
+    if (!isFile) im.crossOrigin = 'anonymous';
+    im.onload = () => res({ id: nid++, src: im, url, label });
+    im.onerror = () => { toast('That image didn’t load. If it’s a link, save the image and upload it instead.'); res(null); };
+    im.src = url;
+  });
+}
+const queue = [];
+let asking = false;
+async function addImage(url, label, isFile) {
+  const it = await loadImage(url, label, isFile);
+  if (!it) return;
+  queue.push(it); if (!asking) askNext();
+}
+function askNext() {
+  const it = queue.shift();
+  if (!it) { asking = false; return; }
+  asking = true;
+  if (!order.length) { place(it, -1); return askNext(); }
+  $('repImg').src = it.url;
+  $('repLeft').textContent = queue.length ? `${queue.length} more after this one` : '';
+  const grid = $('repGrid'); grid.innerHTML = '';
+  grid.style.setProperty('--c', Math.min(cells(S.bw, S.bh).C, order.length));
+  order.forEach((k, pos) => {
+    const b = document.createElement('button');
+    b.style.backgroundImage = `url("${images[k].url}")`;
+    b.setAttribute('aria-label', 'Replace ' + images[k].label);
+    const n = document.createElement('span'); n.textContent = pos + 1; b.append(n);
+    b.onclick = () => { $('rep').close(); place(it, pos); askNext(); };
+    grid.append(b);
+  });
+  $('repAdd').onclick = () => { $('rep').close(); place(it, -1); askNext(); };
+  const skip = () => { $('rep').close(); askNext(); };
+  $('repSkip').onclick = skip; $('repX').onclick = skip;
+  $('rep').oncancel = e => { e.preventDefault(); skip(); };
+  $('rep').showModal();
+}
+function place(it, pos) {
+  images.push(it); const k = images.length - 1;
+  if (pos < 0) order.push(k);
+  else {
+    const old = images[order[pos]].id; order[pos] = k;
+    for (const t of Object.values(T)) if (t.id === old) t.id = it.id;
+  }
+  refresh();
+  toast(pos < 0 ? 'Added to the end of the list' : 'Swapped in');
 }
 function addFiles(files) { [...files].filter(f => f.type.startsWith('image/')).forEach(f => addImage(URL.createObjectURL(f), f.name, true)); }
 $('file').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
@@ -802,9 +885,10 @@ $('avIn').addEventListener('change', e => { const f = e.target.files[0]; if (f) 
 /* ---------- misc ---------- */
 let tt;
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
-const KEY = 'xbm-v2';
+const KEY = 'xbm-v3';
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } }
 function start(data) {
+  if (data && data.v !== 3) data = {};
   let saved = data && data.S;
   if (!saved) try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { }
   if (saved) for (const k in S) if (k in saved && typeof saved[k] === typeof S[k]) S[k] = saved[k];
@@ -814,7 +898,7 @@ function start(data) {
   document.fonts?.ready.then(draw);
 }
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({ S, T }));
+hot?.snapshot?.(() => ({ v: 3, S, T }));
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
 }
 </script>
